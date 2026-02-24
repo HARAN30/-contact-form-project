@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Modern Landing — Contact</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="container">
+    <header class="hero">
+      <h1>Awesome Product</h1>
+      <p>Simple landing page for the Java Full Stack Task</p>
+    </header>
+
+    <section class="contact-card">
+      <h2>Contact Us</h2>
+      <form id="contactForm">
+        <label>
+          <span>Name</span>
+          <input type="text" name="name" id="name" required />
+        </label>
+        <label>
+          <span>Email</span>
+          <input type="email" name="email" id="email" required/>
+        </label>
+        <label>
+          <span>Message</span>
+          <textarea name="message" id="message" rows="5" required></textarea>
+        </label>
+        <button type="submit">Send Message</button>
+      </form>
+      <div id="status" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <script>
+    const form = document.getElementById('contactForm');
+    const status = document.getElementById('status');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = {
+        name: document.getElementById('name').value.trim(),
+        email: document.getElementById('email').value.trim(),
+        message: document.getElementById('message').value.trim(),
+      };
+
+      try {
+        const resp = await fetch('/contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+
+        if (resp.ok) {
+          status.textContent = 'Message sent! Thank you.';
+          form.reset();
+        } else {
+          const txt = await resp.text();
+          status.textContent = 'Server error: ' + txt;
+        }
+      } catch (err) {
+        console.error(err);
+        status.textContent = 'Network error — check console.';
+      }
+    });
+  </script>
+</body>
+</html>
